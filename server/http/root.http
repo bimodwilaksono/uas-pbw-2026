@@ -1,0 +1,9 @@
+@baseUrl = http://localhost:3000
+
+### Test Root
+GET {{baseUrl}}/
+Accept: text/plain
+
+### Test Hello API
+GET {{baseUrl}}/hello
+Accept: application/json

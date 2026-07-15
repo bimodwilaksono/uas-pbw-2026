@@ -1,4 +1,7 @@
-export type ApiResponse = {
+export type HTTPStatusCode = number;
+
+export type ApiResponse<T = any> = {
   message: string;
-  success: true;
-}
+  status: HTTPStatusCode;
+  result: T | null;
+};
