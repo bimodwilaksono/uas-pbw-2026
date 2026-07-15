@@ -1,0 +1,38 @@
+@baseUrl = http://localhost:3000
+# Paste your token here after logging in (from auth.http)
+@authToken = YOUR_TOKEN_HERE
+
+### Get All Todos
+GET {{baseUrl}}/todos
+Authorization: Bearer {{authToken}}
+Accept: application/json
+
+### Create a Todo
+POST {{baseUrl}}/todos
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "title": "Buy groceries",
+  "description": "Milk, eggs, bread"
+}
+
+### Get a Specific Todo (Change the ID)
+GET {{baseUrl}}/todos/1
+Authorization: Bearer {{authToken}}
+Accept: application/json
+
+### Update a Todo (Change the ID)
+PATCH {{baseUrl}}/todos/1
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "title": "Buy groceries and coffee",
+  "isCompleted": true
+}
+
+### Delete a Todo (Change the ID)
+DELETE {{baseUrl}}/todos/1
+Authorization: Bearer {{authToken}}
+Accept: application/json
