@@ -1,5 +1,7 @@
+import { html } from '../utils/html';
+
 export function render404(container: HTMLElement) {
-  container.innerHTML = `
+  container.innerHTML = html`
     <div class="flex min-h-screen flex-col items-center justify-center bg-zinc-50 p-4">
       <div class="text-center">
         <h1 class="text-9xl font-extrabold text-zinc-200">404</h1>

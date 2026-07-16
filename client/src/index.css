@@ -3,4 +3,21 @@
 
 :root {
   color-scheme: light !important;
+
+  --background: 215 60% 98%;
+  --foreground: 229 50% 15%;
+  --primary: 229 76% 66%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 229 30% 90%;
+  --secondary-foreground: 229 50% 20%;
+  --muted: 229 20% 94%;
+  --muted-foreground: 229 20% 40%;
+  --accent: 229 30% 90%;
+  --accent-foreground: 229 50% 20%;
+  --destructive: 348 100% 61%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 229 20% 88%;
+  --input: 229 20% 88%;
+  --ring: 229 76% 66%;
+  --radius: 0.75rem;
 }
