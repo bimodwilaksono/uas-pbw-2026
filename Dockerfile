@@ -8,8 +8,8 @@ COPY server/package.json ./server/
 COPY client/package.json ./client/
 COPY shared/package.json ./shared/
 
-# Install dependencies
-RUN bun install --frozen-lockfile
+# Install dependencies (ignore postinstall scripts until code is copied)
+RUN bun install --frozen-lockfile --ignore-scripts
 
 # Copy all source files
 COPY shared/ ./shared/
