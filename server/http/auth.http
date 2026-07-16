@@ -1,0 +1,27 @@
+@baseUrl = http://localhost:3000
+@email = test_user@example.com
+@password = secret_password
+
+### Signup a New User
+# @name signup
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Login User
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Store Token (Requires REST Client Extension)
+@authToken = {{login.response.body.result.token}}

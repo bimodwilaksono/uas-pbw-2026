@@ -1,0 +1,26 @@
+{
+  "name": "client",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.18",
+    "franken-ui": "^2.1.2",
+    "server": "workspace:*",
+    "shared": "workspace:*",
+    "tailwindcss": "^4.1.18",
+    "uikit": "^3.25.20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.2",
+    "@types/uikit": "^3.23.0",
+    "globals": "^16.5.0",
+    "typescript": "~5.7.3",
+    "vite": "^6.4.1"
+  }
+}
