@@ -1,2 +1,6 @@
 @import "tailwindcss";
 @import 'franken-ui/css/franken-ui.css';
+
+:root {
+  color-scheme: light !important;
+}
