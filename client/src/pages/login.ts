@@ -32,8 +32,11 @@ export function renderLogin(container: HTMLElement) {
     
             <div>
               <label class="uk-form-label font-medium mb-1.5 block" for="password">Password</label>
-              <div class="uk-form-controls">
-                <input class="uk-input bg-zinc-50 border border-zinc-200" id="password" type="password" required>
+              <div class="uk-form-controls relative">
+                <input class="uk-input bg-zinc-50 border border-zinc-200 pr-10" id="password" type="password" required>
+                <button type="button" id="toggle-password" class="absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none h-10">
+                  <span id="password-eye-icon" uk-icon="icon: eye" class="text-zinc-400 transition-colors"></span>
+                </button>
               </div>
             </div>
     
@@ -62,6 +65,23 @@ export function renderLogin(container: HTMLElement) {
 }
 
 export function initLogin() {
+  const toggleBtn = document.getElementById('toggle-password');
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const passwordInput = document.getElementById('password') as HTMLInputElement;
+      const eyeIcon = document.getElementById('password-eye-icon');
+      if (passwordInput && eyeIcon) {
+        if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          eyeIcon.setAttribute('uk-icon', 'icon: eye-slash');
+        } else {
+          passwordInput.type = 'password';
+          eyeIcon.setAttribute('uk-icon', 'icon: eye');
+        }
+      }
+    });
+  }
+
   const loginForm = document.getElementById('login-form');
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
