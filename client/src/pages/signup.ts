@@ -1,3 +1,7 @@
+import { navigateTo } from '../router';
+import { AuthService } from '../services/auth.service';
+import { html } from '../utils/html';
+
 export function renderSignup(container: HTMLElement) {
   container.innerHTML = `
     <div class="flex min-h-screen items-center justify-center bg-zinc-50 p-4">
@@ -51,4 +55,40 @@ export function renderSignup(container: HTMLElement) {
       </div>
     </div>
   `;
+}
+
+export function initSignup() {
+  const signupForm = document.getElementById('signup-form');
+  if (signupForm) {
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const nameInput = document.getElementById('name') as HTMLInputElement;
+      const emailInput = document.getElementById('email') as HTMLInputElement;
+      const passwordInput = document.getElementById('password') as HTMLInputElement;
+      const errorMsg = document.getElementById('signup-error');
+      const submitBtn = signupForm.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+      if (errorMsg) errorMsg.classList.add('uk-hidden');
+      if (submitBtn) submitBtn.disabled = true;
+
+      const response = await AuthService.signup({
+        name: nameInput.value,
+        email: emailInput.value,
+        password: passwordInput.value,
+      });
+
+      if (submitBtn) submitBtn.disabled = false;
+
+      if (response.status === 201 && response.result?.token) {
+        localStorage.setItem('token', response.result.token);
+        navigateTo('/todo');
+      } else {
+        if (errorMsg) {
+          errorMsg.textContent = response.message || 'Signup failed';
+          errorMsg.classList.remove('uk-hidden');
+        }
+      }
+    });
+  }
 }

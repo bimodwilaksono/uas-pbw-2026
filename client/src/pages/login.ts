@@ -1,3 +1,7 @@
+import { navigateTo } from '../router';
+import { AuthService } from '../services/auth.service';
+import { html } from '../utils/html';
+
 export function renderLogin(container: HTMLElement) {
   container.innerHTML = `
     <div class="flex min-h-screen items-center justify-center bg-zinc-50 p-4">
@@ -47,4 +51,39 @@ export function renderLogin(container: HTMLElement) {
       </div>
     </div>
   `;
+}
+
+export function initLogin() {
+  const loginForm = document.getElementById('login-form');
+  if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const emailInput = document.getElementById('email') as HTMLInputElement;
+      const passwordInput = document.getElementById('password') as HTMLInputElement;
+      const errorMsg = document.getElementById('login-error');
+      const submitBtn = loginForm.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+      if (errorMsg) errorMsg.classList.add('uk-hidden');
+      if (submitBtn) submitBtn.disabled = true;
+
+      const response = await AuthService.login({
+        email: emailInput.value,
+        password: passwordInput.value,
+      });
+
+      if (submitBtn) submitBtn.disabled = false;
+
+      // Hono backend returns 200 for successful login
+      if (response.status === 200 && response.result?.token) {
+        localStorage.setItem('token', response.result.token);
+        navigateTo('/todo');
+      } else {
+        if (errorMsg) {
+          errorMsg.textContent = response.message || 'Login failed';
+          errorMsg.classList.remove('uk-hidden');
+        }
+      }
+    });
+  }
 }

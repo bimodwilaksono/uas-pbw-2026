@@ -1,3 +1,8 @@
+import UIkit from 'uikit';
+import { navigateTo } from '../router';
+import { TodoService, Todo } from '../services/todo.service';
+import { html } from '../utils/html';
+
 export function renderTodo(container: HTMLElement) {
   container.innerHTML = `
     <!-- Top Navbar -->
@@ -152,4 +157,184 @@ export function renderTodo(container: HTMLElement) {
       </div>
     </main>
   `;
+}
+
+// Global state for the page
+let todos: Todo[] = [];
+let editingTodoId: number | null = null;
+let deletingTodoId: number | null = null;
+
+export function initTodo() {
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.removeItem('token');
+      navigateTo('/');
+    });
+  }
+
+  // Load initial data
+  fetchAndRenderTodos();
+
+  // Add Todo Form
+  const addForm = document.getElementById('todoListForm') as HTMLFormElement;
+  if (addForm) {
+    addForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = (document.getElementById('namaKegiatan') as HTMLInputElement).value;
+      const date = (document.getElementById('tanggalKegiatan') as HTMLInputElement).value;
+
+      const submitBtn = addForm.querySelector('button[type="submit"]') as HTMLButtonElement;
+      if (submitBtn) submitBtn.disabled = true;
+
+      await TodoService.createTodo({ title, description: date });
+
+      if (submitBtn) submitBtn.disabled = false;
+      addForm.reset();
+      fetchAndRenderTodos();
+    });
+  }
+
+  // Event Delegation for Table Actions (Edit, Delete, Toggle Status)
+  const tbody = document.getElementById('todos-table-body');
+  if (tbody) {
+    tbody.addEventListener('click', async (e) => {
+      const target = e.target as HTMLElement;
+
+      // Delete Button Clicked
+      const deleteBtn = target.closest('.btn-delete');
+      if (deleteBtn) {
+        deletingTodoId = Number(deleteBtn.getAttribute('data-id'));
+      }
+
+      // Edit Button Clicked
+      const editBtn = target.closest('.btn-edit');
+      if (editBtn) {
+        editingTodoId = Number(editBtn.getAttribute('data-id'));
+        const todoToEdit = todos.find(t => t.id === editingTodoId);
+        if (todoToEdit) {
+          (document.getElementById('editNamaKegiatan') as HTMLInputElement).value = todoToEdit.title;
+          (document.getElementById('editTanggalKegiatan') as HTMLInputElement).value = todoToEdit.description || '';
+        }
+      }
+
+      // Status Badge Clicked (Toggle complete)
+      const completeBtn = target.closest('.btn-complete');
+      if (completeBtn) {
+        const id = Number(completeBtn.getAttribute('data-id'));
+        const todo = todos.find(t => t.id === id);
+        if (todo) {
+          await TodoService.updateTodo(id, { isCompleted: !todo.isCompleted });
+          fetchAndRenderTodos();
+        }
+      }
+    });
+  }
+
+  // Edit Submit Form
+  const editForm = document.getElementById('editTodoForm') as HTMLFormElement;
+  if (editForm) {
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!editingTodoId) return;
+
+      const title = (document.getElementById('editNamaKegiatan') as HTMLInputElement).value;
+      const date = (document.getElementById('editTanggalKegiatan') as HTMLInputElement).value;
+
+      const submitBtn = editForm.querySelector('button[type="submit"]') as HTMLButtonElement;
+      if (submitBtn) submitBtn.disabled = true;
+
+      await TodoService.updateTodo(editingTodoId, { title, description: date });
+
+      if (submitBtn) submitBtn.disabled = false;
+
+      // Close Modal programmatically
+      UIkit.modal(document.getElementById('editModal')!).hide();
+      fetchAndRenderTodos();
+    });
+  }
+
+  // Delete Confirm Button
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+  if (confirmDeleteBtn) {
+    confirmDeleteBtn.addEventListener('click', async () => {
+      if (!deletingTodoId) return;
+
+      (confirmDeleteBtn as HTMLButtonElement).disabled = true;
+      await TodoService.deleteTodo(deletingTodoId);
+      (confirmDeleteBtn as HTMLButtonElement).disabled = false;
+
+      UIkit.modal(document.getElementById('deleteConfirmModal')!).hide();
+      fetchAndRenderTodos();
+    });
+  }
+}
+
+async function fetchAndRenderTodos() {
+  const tbody = document.getElementById('todos-table-body');
+  // Loading state
+  if (tbody) {
+    tbody.innerHTML = html`
+      <tr>
+        <td colspan="5" class="text-center py-16">
+          <div class="flex flex-col items-center justify-center opacity-75">
+            <div uk-spinner="ratio: 1.5" class="mb-4 text-primary"></div>
+            <p class="text-sm font-medium text-zinc-500">Memuat kegiatan...</p>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  const res = await TodoService.getTodos();
+  todos = res.result || [];
+  const isEmptyTodos = todos?.length === 0;
+
+  const countEl = document.getElementById('taskCount');
+  if (countEl) countEl.textContent = `${todos.length} Kegiatan`;
+
+  if (!tbody) return;
+
+  if (isEmptyTodos) {
+    tbody.innerHTML = html`
+      <tr>
+        <td colspan="5" class="text-center py-12 text-muted-foreground">
+          <div class="flex flex-col items-center justify-center opacity-75">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-4">
+              <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <path d="M12 11h4" />
+              <path d="M12 16h4" />
+              <path d="M8 11h.01" />
+              <path d="M8 16h.01" /></svg>
+            <p class="text-lg font-medium text-zinc-900 mb-1">Belum ada kegiatan</p>
+            <p class="text-sm">Mulai tambahkan kegiatan baru Anda di atas.</p>
+          </div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = todos.map((todo, index) => html`
+    <tr>
+      <td>${index + 1}</td>
+      <td class="${todo.isCompleted ? 'line-through text-zinc-400' : ''}">${todo.title}</td>
+      <td class="${todo.isCompleted ? 'text-zinc-400' : ''}">${todo.description || '-'}</td>
+      <td class="text-center align-middle">
+        <input type="checkbox" 
+          class="btn-complete uk-checkbox w-5 h-5 cursor-pointer rounded border-zinc-300 text-indigo-500 focus:ring-indigo-500 transition-all" 
+          data-id="${todo.id}" 
+          ${todo.isCompleted ? 'checked' : ''}>
+      </td>
+      <td class="text-center">
+        <button class="btn-edit uk-button uk-button-default uk-button-small px-2 border-zinc-200"
+          uk-toggle="target: #editModal" data-id="${todo.id}">Edit</button>
+        <button class="btn-delete uk-button uk-button-danger uk-button-small px-2" uk-toggle="target: #deleteConfirmModal"
+          data-id="${todo.id}">Hapus</button>
+      </td>
+    </tr>
+  `).join('');
 }

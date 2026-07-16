@@ -1,6 +1,6 @@
-import { renderLogin } from './pages/login';
-import { renderTodo } from './pages/todo';
-import { renderSignup } from './pages/signup';
+import { renderLogin, initLogin } from './pages/login';
+import { renderTodo, initTodo } from './pages/todo';
+import { renderSignup, initSignup } from './pages/signup';
 import { render404 } from './pages/404';
 
 const root = document.getElementById('root') as HTMLDivElement;
@@ -20,47 +20,18 @@ function isAuthenticated(): boolean {
 const routes: Record<string, Route> = {
   '/': {
     render: renderLogin,
-    guestOnly: true, // Only accessible if NOT logged in
-    init: () => {
-      const loginForm = document.getElementById('login-form');
-      if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          // Mock login: set a fake token
-          localStorage.setItem('token', 'dummy-jwt-token');
-          navigateTo('/todo');
-        });
-      }
-    }
+    guestOnly: true,
+    init: initLogin
   },
   '/signup': {
     render: renderSignup,
     guestOnly: true,
-    init: () => {
-      const signupForm = document.getElementById('signup-form');
-      if (signupForm) {
-        signupForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          // Redirect to login
-          navigateTo('/');
-        });
-      }
-    }
+    init: initSignup
   },
   '/todo': {
     render: renderTodo,
-    protected: true, // Only accessible IF logged in
-    init: () => {
-      const logoutBtn = document.getElementById('logoutBtn');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          // Log out: remove token
-          localStorage.removeItem('token');
-          navigateTo('/');
-        });
-      }
-    }
+    protected: true,
+    init: initTodo
   }
 };
 
