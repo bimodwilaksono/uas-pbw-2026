@@ -1,12 +1,10 @@
 import './index.css';
+import UIkit from 'uikit';
+import Icons from 'uikit/dist/js/uikit-icons';
+import { initRouter } from './router';
 
-document.querySelector<HTMLDivElement>('#root')!.innerHTML = `
-  <div>
-    <h1 class="text-3xl font-bold underline">
-      Vanilla TS App
-    </h1>
-    <p class="mt-4">
-      Welcome to the vanilla TS template with Tailwind CSS!
-    </p>
-  </div>
-`;
+// Initialize UIkit icons
+UIkit.use(Icons);
+
+// Start the application router
+initRouter();
