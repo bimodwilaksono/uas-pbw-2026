@@ -10,8 +10,9 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
-    "shared": "workspace:*",
+    "franken-ui": "^2.1.2",
     "server": "workspace:*",
+    "shared": "workspace:*",
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
