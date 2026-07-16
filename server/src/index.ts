@@ -12,10 +12,6 @@ const app = new Hono();
 app.use(logger());
 app.use(cors());
 
-app.get("/", (c) => {
-	return c.text("Hello Hono!");
-});
-
 app.get("/hello", async (c) => {
 	return sendResponse(c, 200, "Hello BHVR!");
 });
