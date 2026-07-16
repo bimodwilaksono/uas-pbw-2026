@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from 'hono/logger';
+import { serveStatic } from "hono/bun";
 import { db, users } from "./db";
 import { sendResponse } from "./utils";
 import authRoutes from "./routes/auth.route";
@@ -32,5 +33,11 @@ app.get("/users", async (c) => {
 // API ROUTES
 app.route("/auth", authRoutes);
 app.route("/todos", todoRoutes);
+
+// SERVE STATIC SITE
+app.use("*", serveStatic({ root: "./static" }));
+app.get("*", async (c, next) => {
+	return serveStatic({ root: "./static", path: "index.html" })(c, next);
+});
 
 export default app;
